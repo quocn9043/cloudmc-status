@@ -1,0 +1,211 @@
+.gateway {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  background: var(--bg);
+  padding: 14px 26px;
+}
+#back {
+  display: inline-flex;
+  color: var(--sub);
+  margin-top: 24px;
+  font-weight: 700;
+}
+#back:hover,
+.gateway:hover {
+  color: var(--fg);
+}
+.report .hero {
+  margin-top: 14px;
+  min-height: 142px;
+}
+.signal.tile {
+  box-shadow: none;
+  border-radius: 12px;
+  background: #102438cc;
+  border: 1px solid #ffffff25;
+}
+#count b {
+  color: var(--tone);
+  font-weight: 800;
+}
+.report #count b.none {
+  color: #deeafa;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+.stats div {
+  background: var(--panel);
+  padding: 21px 26px;
+}
+.stats strong {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.7px;
+  color: var(--tone, var(--fg));
+  margin-top: 6px;
+}
+.stats span,
+.ends,
+#axis,
+.guide span {
+  color: var(--sub);
+  font-size: 13px;
+}
+.trends,
+.performance {
+  padding: 15px 26px 24px;
+  border-top: 1px solid var(--line);
+}
+.trends b,
+.performance h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.35px;
+}
+.trends .entry span {
+  color: var(--sub);
+  font-size: 13px;
+}
+.trends .history {
+  margin-top: 6px;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+.ends span:last-child {
+  text-align: right;
+}
+.notice {
+  padding: 12px 26px;
+  margin: 0;
+  color: var(--amber);
+  background: var(--bg);
+}
+#plot {
+  color: var(--sub);
+}
+.canvas {
+  height: 214px;
+  margin: 22px 6px 48px 46px;
+  position: relative;
+  touch-action: pan-y;
+  cursor: crosshair;
+  outline-offset: 7px;
+}
+.canvas:focus-visible {
+  outline: 1px solid var(--blue);
+}
+.canvas svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--blue);
+  overflow: visible;
+}
+.guide {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+}
+.guide span {
+  position: absolute;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+  font-size: 12px;
+}
+#axis {
+  position: absolute;
+  top: calc(100% + 10px);
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+#cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--blue);
+  pointer-events: none;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  border-radius: 100%;
+  background: var(--blue);
+  border: 2px solid var(--panel);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#bubble {
+  position: absolute;
+  width: max-content;
+  white-space: pre-line;
+  max-width: 100%;
+  border: 1px solid var(--bar);
+  box-shadow: 0 6px 22px #0004;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 9px;
+  padding: 10px 13px;
+  pointer-events: none;
+  z-index: 2;
+}
+#bubble::first-line {
+  font-size: 12px;
+  color: var(--sub);
+}
+@media (max-width: 800px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats div,
+  .trends,
+  .performance {
+    padding: 14px;
+  }
+  .stats strong {
+    font-size: 20px;
+  }
+  #axis,
+  .stats span,
+  .ends,
+  .guide span {
+    font-size: 11px;
+  }
+  .canvas {
+    margin-left: 32px;
+    height: 185px;
+  }
+  .performance .entry {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .trends b,
+  .performance h3 {
+    font-size: 15px;
+  }
+  #bubble {
+    font-size: 11px;
+    padding: 8px;
+  }
+  #bubble::first-line {
+    font-size: 10px;
+  }
+  #back {
+    margin-top: 16px;
+  }
+}

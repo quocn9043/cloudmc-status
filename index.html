@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0a0e17" />
+    <title>Trạng thái hệ thống · CloudMC Network</title>
+    <link rel="icon" href="./logo.webp" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./report.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="./logo.webp" alt="" />CloudMC<span>Network</span></a
+        >
+        <div class="links">
+          <a
+            href="https://cloudmc.asia/"
+            target="_blank"
+            rel="noopener"
+            class="home"
+            >Trang chủ <i data-icon="external"></i
+          ></a>
+          <a
+            href="https://discord.gg/cloudmcvn"
+            class="discord"
+            rel="noopener"
+            target="_blank"
+            ><i data-icon="discord"></i> Discord</a
+          >
+          <button aria-label="Đổi giao diện" id="theme"></button>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="signal" id="signal"></div>
+        <div>
+          <h1 id="headline" aria-live="polite">Đang kiểm tra hệ thống</h1>
+          <div class="meta">
+            <span id="count">CloudMC Network</span>
+            <span id="updated">Đang kết nối…</span
+            ><button id="refresh" aria-label="Cập nhật ngay">
+              <i data-icon="refresh"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <div class="toolbar">
+        <h2>Trạng thái dịch vụ</h2>
+        <div id="ranges" aria-label="Khoảng thời gian" role="group">
+          <button data-range="1h">1 giờ</button
+          ><button data-range="24h">24 giờ</button
+          ><button data-range="7d">7 ngày</button
+          ><button data-range="30d">30 ngày</button>
+        </div>
+      </div>
+      <section class="panel">
+        <div class="grid headings">
+          <span>Dịch vụ</span><span id="period">Lịch sử hoạt động</span
+          ><span>Uptime</span>
+        </div>
+        <div id="list"></div>
+        <div class="legend">
+          <span class="ok">Hoạt động</span><span class="partial">Gián đoạn</span
+          ><span class="down">Ngoại tuyến</span
+          ><span class="none">Chưa có dữ liệu</span>
+        </div>
+      </section>
+      <div class="toolbar">
+        <h2>Lịch sử sự cố</h2>
+        <span id="window"></span>
+      </div>
+      <section class="panel" id="incidents"></section>
+      <footer><span>© CloudMC Network</span><span id="cadence"></span></footer>
+    </main>
+    <div id="tip" hidden></div>
+  </body>
+</html>
