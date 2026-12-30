@@ -76,9 +76,11 @@ export function report(ctx) {
   const notice = stale
     ? "Không có dữ liệu mới từ bộ đo."
     : state === "none"
-      ? last?.reason === "HTTP 403"
-        ? "Website từ chối yêu cầu kiểm tra (HTTP 403). Chưa xác định được trạng thái."
-        : "Điểm đo chưa xác nhận được kết nối. Khoảng này không tính vào uptime."
+      ? last?.reason === "confirming"
+        ? "Đang chờ lượt kiểm tra thứ hai từ hai điểm đo. Lượt đầu chưa tính là gián đoạn."
+        : last?.reason === "HTTP 403"
+          ? "Website từ chối yêu cầu kiểm tra (HTTP 403). Chưa xác định được trạng thái."
+          : "Điểm đo chưa xác nhận được kết nối. Khoảng này không tính vào uptime."
       : "";
   $("#list").innerHTML =
     `<div class="stats">${stats.map(([k, v, t]) => `<div><span>${k}</span><strong class="${t || ""}">${v}</strong></div>`).join("")}</div>

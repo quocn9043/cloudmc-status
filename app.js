@@ -90,13 +90,14 @@ function render() {
     Date.now() - services[0].last.time > interval * 2500;
   const online = services.filter((s) => s.last?.ok === 1).length;
   const unknown = stale || services.some((s) => s.last?.ok == null);
+  const outage = !stale && services.some((s) => s.last?.ok === 0);
   const good = !unknown && online === services.length;
   $("#signal").className =
-    "signal " + (good ? "ok" : unknown ? "none" : "partial");
-  $("#signal").innerHTML = icon(good ? "check" : unknown ? "time" : "alert");
+    "signal " + (good ? "ok" : outage ? "partial" : "none");
+  $("#signal").innerHTML = icon(good ? "check" : outage ? "alert" : "time");
   $("#headline").textContent = offline
     ? "Mất kết nối với bộ đo"
-    : unknown
+    : unknown && !outage
       ? stale
         ? "Đang chờ dữ liệu mới"
         : "Một số dịch vụ chưa xác minh"
@@ -128,7 +129,7 @@ function render() {
         : status;
     const history = bars.map((b) => `<i class="${tone(b)}"></i>`).join("");
     return `<${tag} class="row grid ${state} ${child ? "sub" : ""}" data-id="${id}" ${group ? `aria-expanded="${expanded}"` : `href="${detailURL(id)}"`}>
-    <span class="service">${images[id]}<span><b>${names[id]}</b><small>${states[state]}${group ? `<span>· ${children.length} máy chủ con</span>` : ""}</small></span></span>
+    <span class="service">${images[id]}<span><b>${names[id]}</b><small>${!stale && last?.reason === "confirming" ? "Đang kiểm tra lại" : states[state]}${group ? `<span>· ${children.length} máy chủ con</span>` : ""}</small></span></span>
     <span class="timeline"><span class="history" aria-hidden="true">${history}</span></span>
     <span class="percent ${tone({ up, total })}">${percent(up, total)}</span><span class="arrow">${icon("arrow")}</span></${tag}>
     ${expanded ? `<a href="${detailURL(id)}" class="gateway" id="network-chart">Xem chi tiết cổng kết nối ${icon("arrow")}</a>` : ""}
@@ -164,7 +165,11 @@ function render() {
           `<div class="entry ${e.ok ? "ok" : "down"}"><b>${!page && !groupOpen && children.some((c) => c.id === e.id) ? "Máy chủ con CloudMC" : names[e.id]} · ${e.ok ? "Đã khôi phục" : "Mất kết nối"}</b><span>${date(e.time)}</span></div>`,
       )
       .join("") ||
-    (unknown
+    ((
+      page
+        ? stale || services.find((s) => s.id === page)?.last?.ok == null
+        : unknown
+    )
       ? "Chưa đủ dữ liệu để xác nhận trạng thái."
       : "Chưa ghi nhận sự cố trong thời gian đã theo dõi.");
 }
