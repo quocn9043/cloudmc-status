@@ -58,7 +58,12 @@ export function report(ctx) {
   const unit = metric === "cpu" ? "%" : " ms";
   const stats = [
     ["Uptime · " + label, percent(up, total), tone(s)],
-    ["Phản hồi hiện tại", active && last.ms != null ? last.ms + " ms" : "—"],
+    [
+      last?.source === "regional"
+        ? "Phản hồi · Điểm dự phòng"
+        : "Phản hồi hiện tại",
+      active && last.ms != null ? last.ms + " ms" : "—",
+    ],
     ["Lượt thành công", up + " / " + total],
     ["Tần suất kiểm tra", snapshot.interval + " giây"],
   ];
