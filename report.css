@@ -209,3 +209,7 @@
     margin-top: 16px;
   }
 }
+.notice.fallback {
+  color: var(--sub);
+  font-size: 13px;
+}

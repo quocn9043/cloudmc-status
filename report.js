@@ -59,14 +59,15 @@ export function report(ctx) {
   const stats = [
     ["Uptime · " + label, percent(up, total), tone(s)],
     [
-      last?.source === "regional"
-        ? "Phản hồi · Điểm dự phòng"
+      ["globalping", "vn-http"].includes(last?.source)
+        ? "HTTP · Việt Nam"
         : "Phản hồi hiện tại",
       active && last.ms != null ? last.ms + " ms" : "—",
     ],
     ["Lượt thành công", up + " / " + total],
     ["Tần suất kiểm tra", snapshot.interval + " giây"],
   ];
+  if (s.unknown) stats.push(["Lượt chưa xác minh", String(s.unknown)]);
   for (const key of enabled)
     if (active && last[key] != null)
       stats.push([
@@ -76,15 +77,37 @@ export function report(ctx) {
   const notice = stale
     ? "Không có dữ liệu mới từ bộ đo."
     : state === "none"
-      ? last?.reason === "confirming"
-        ? "Đang chờ lượt kiểm tra thứ hai từ hai điểm đo. Lượt đầu chưa tính là gián đoạn."
-        : last?.reason === "HTTP 403"
-          ? "Website từ chối yêu cầu kiểm tra (HTTP 403). Chưa xác định được trạng thái."
-          : "Điểm đo chưa xác nhận được kết nối. Khoảng này không tính vào uptime."
+      ? last?.reason === "tcp-only"
+        ? "Cổng TCP phản hồi sau " +
+          last.tcpMs +
+          " ms. Chưa xác minh được giao thức Minecraft, lượt này được loại khỏi uptime."
+        : last?.reason === "confirming"
+          ? "Đang kiểm tra lại kết nối. Lượt đầu chưa tính là gián đoạn."
+          : last?.reason === "HTTP 403"
+            ? "Website từ chối yêu cầu kiểm tra (HTTP 403). Chưa xác định được trạng thái."
+            : "Điểm đo chưa xác nhận được kết nối. Khoảng này không tính vào uptime."
+      : last?.source === "globalping"
+        ? "Globalping nhận phản hồi HTTP thành công từ Việt Nam."
+        : last?.source === "vn-http"
+          ? "Check-Host tại TP.HCM nhận được phản hồi HTTP của website."
+          : last?.source === "mcsrvstat"
+            ? "Đã xác nhận kết nối Minecraft qua nguồn dự phòng. Lượt này không có số đo thời gian phản hồi."
+            : "";
+  const backup =
+    !stale && last?.backup
+      ? last.backup === "unavailable"
+        ? "mcsrvstat.us chưa trả về dữ liệu hợp lệ."
+        : "mcsrvstat.us · " +
+          date(last.backupAt) +
+          " (GMT+7) · " +
+          (last.backup === "reachable"
+            ? "Kết nối thành công ở thời điểm này."
+            : "Không kết nối được. Kết quả này không tự xác nhận máy chủ ngoại tuyến.")
       : "";
   $("#list").innerHTML =
     `<div class="stats">${stats.map(([k, v, t]) => `<div><span>${k}</span><strong class="${t || ""}">${v}</strong></div>`).join("")}</div>
   ${notice ? `<p class="notice">${notice}</p>` : ""}
+  ${backup ? `<p class="notice fallback">${backup}</p>` : ""}
   <section class="trends" data-id="${id}">
    <div class="entry"><b>Lịch sử hoạt động</b><span>${label}</span></div>
    <div class="history">${bars.map((b) => `<i class="${tone(b)}"></i>`).join("")}</div>
@@ -112,7 +135,9 @@ export function report(ctx) {
     "Thấp nhất " + min + unit + " · Cao nhất " + max + unit;
   const top =
     metric === "cpu" ? 100 : Math.max(10, Math.ceil((max * 1.15) / 10) * 10);
-  const x = (i) => (1000 * i) / Math.max(1, samples.length - 1);
+  const x = (i) =>
+    (1000 * (samples[i].time - samples[0].time)) /
+    Math.max(1, samples.at(-1).time - samples[0].time);
   const y = (v) => 200 - (v * 196) / top;
   let paths = [],
     line = [];
@@ -205,9 +230,11 @@ export function report(ctx) {
   }
   canvas.onpointerdown = canvas.onpointermove = (e) => {
     const rect = canvas.getBoundingClientRect();
-    highlight(
-      Math.round(((e.clientX - rect.left) / rect.width) * (samples.length - 1)),
-    );
+    const mouse = ((e.clientX - rect.left) / rect.width) * 1000;
+    let index = 0;
+    while (index + 1 < samples.length && mouse > (x(index) + x(index + 1)) / 2)
+      index++;
+    highlight(index);
   };
   canvas.onpointerleave = (e) => {
     if (e.pointerType === "mouse") cursor.hidden = bubble.hidden = true;

@@ -33,7 +33,6 @@ const day = new Intl.DateTimeFormat("vi-VN", {
   month: "2-digit",
 });
 const date = (t) => day.format(t) + " · " + format.format(t);
-const value = (n, unit = "") => (n == null ? "—" : Math.round(n) + unit);
 const percent = (up, total) =>
   !total
     ? "—"
@@ -78,7 +77,8 @@ function tip(id, i) {
     "\n" +
     (bar?.total
       ? `${bar.up}/${bar.total} lần thành công · ${percent(bar.up, bar.total)}`
-      : "Chưa có dữ liệu")
+      : "Chưa có dữ liệu đã xác minh") +
+    (bar?.unknown ? "\n" + bar.unknown + " lượt chưa xác minh" : "")
   );
 }
 function render() {
@@ -106,7 +106,13 @@ function render() {
         : "Một số dịch vụ bị gián đoạn";
   $("#count").textContent = stale
     ? "CloudMC Network"
-    : online + "/" + services.length + " dịch vụ hoạt động";
+    : online +
+      "/" +
+      services.length +
+      " dịch vụ hoạt động" +
+      (unknown
+        ? " · " + services.filter((s) => s.last?.ok == null).length + " chưa rõ"
+        : "");
   $("#updated").textContent = services[0].last
     ? "Cập nhật lúc " + format.format(services[0].last.time)
     : "Chưa có dữ liệu";
@@ -126,12 +132,14 @@ function render() {
     const state =
       group && status === "ok" && children.some((c) => c.last?.ok === 0)
         ? "partial"
-        : status;
+        : group && status === "ok" && children.some((c) => c.last?.ok == null)
+          ? "none"
+          : status;
     const history = bars.map((b) => `<i class="${tone(b)}"></i>`).join("");
     return `<${tag} class="row grid ${state} ${child ? "sub" : ""}" data-id="${id}" ${group ? `aria-expanded="${expanded}"` : `href="${detailURL(id)}"`}>
-    <span class="service">${images[id]}<span><b>${names[id]}</b><small>${!stale && last?.reason === "confirming" ? "Đang kiểm tra lại" : states[state]}${group ? `<span>· ${children.length} máy chủ con</span>` : ""}</small></span></span>
+    <span class="service">${images[id]}<span><b>${names[id]}</b><small>${!stale && last?.reason === "confirming" ? "Đang kiểm tra lại" : group && status === "ok" && state === "none" ? "Còn cụm chưa rõ" : states[state]}${group ? `<span>· ${children.length} máy chủ con</span>` : ""}</small></span></span>
     <span class="timeline"><span class="history" aria-hidden="true">${history}</span></span>
-    <span class="percent ${tone({ up, total })}">${percent(up, total)}</span><span class="arrow">${icon("arrow")}</span></${tag}>
+    <span class="percent ${state === "none" ? "none" : tone({ up, total })}" title="Tính trên ${total} lượt đã xác minh">${percent(up, total)}</span><span class="arrow">${icon("arrow")}</span></${tag}>
     ${expanded ? `<a href="${detailURL(id)}" class="gateway" id="network-chart">Xem chi tiết cổng kết nối ${icon("arrow")}</a>` : ""}
     ${group && expanded ? `<div role="group" aria-label="Máy chủ con" class="children">${children.map((c) => row(c, true)).join("")}</div>` : ""}`;
   }
