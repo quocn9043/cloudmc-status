@@ -1,1 +1,1 @@
-export const origin = "https://cloudmc-status.de1tom7734.workers.dev"
+export const origin = "https://status.cloudmc.asia"

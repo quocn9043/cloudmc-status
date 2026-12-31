@@ -125,6 +125,7 @@ function render() {
   const detailURL = (id) => "?service=" + id + "&range=" + range;
   function row(s, child = false) {
     const { id, last, bars, up, total } = s;
+    const sparse = (s.unknown || 0) > total;
     const group = id === "network";
     const expanded = group && groupOpen;
     const tag = group ? "button" : "a";
@@ -139,7 +140,7 @@ function render() {
     return `<${tag} class="row grid ${state} ${child ? "sub" : ""}" data-id="${id}" ${group ? `aria-expanded="${expanded}"` : `href="${detailURL(id)}"`}>
     <span class="service">${images[id]}<span><b>${names[id]}</b><small>${!stale && last?.reason === "confirming" ? "Đang kiểm tra lại" : group && status === "ok" && state === "none" ? "Còn cụm chưa rõ" : states[state]}${group ? `<span>· ${children.length} máy chủ con</span>` : ""}</small></span></span>
     <span class="timeline"><span class="history" aria-hidden="true">${history}</span></span>
-    <span class="percent ${state === "none" ? "none" : tone({ up, total })}" title="Tính trên ${total} lượt đã xác minh">${percent(up, total)}</span><span class="arrow">${icon("arrow")}</span></${tag}>
+    <span class="percent ${state === "none" || sparse ? "none" : tone({ up, total })}" title="${sparse ? "Đa số lượt đo chưa xác minh" : "Tính trên " + total + " lượt đã xác minh"}">${sparse ? "—" : percent(up, total)}</span><span class="arrow">${icon("arrow")}</span></${tag}>
     ${expanded ? `<a href="${detailURL(id)}" class="gateway" id="network-chart">Xem chi tiết cổng kết nối ${icon("arrow")}</a>` : ""}
     ${group && expanded ? `<div role="group" aria-label="Máy chủ con" class="children">${children.map((c) => row(c, true)).join("")}</div>` : ""}`;
   }
@@ -186,10 +187,16 @@ async function load() {
   const controller = (request = new AbortController());
   $("#refresh").disabled = true;
   try {
-    const res = await fetch(origin + "/api/status?range=" + range, {
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
-      cache: "no-store",
-    });
+    const res = await fetch(
+      origin +
+        "/api/status?range=" +
+        range +
+        (range === "1h" ? "&view=" + (page || "overview") : ""),
+      {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+        cache: "no-store",
+      },
+    );
     if (!res.ok) throw Error("HTTP " + res.status);
     const next = await res.json();
     if (controller.signal.aborted) return;

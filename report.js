@@ -57,7 +57,11 @@ export function report(ctx) {
   if (!options.includes(metric)) metric = "ms";
   const unit = metric === "cpu" ? "%" : " ms";
   const stats = [
-    ["Uptime · " + label, percent(up, total), tone(s)],
+    [
+      "Uptime · " + label,
+      s.unknown > total ? "—" : percent(up, total),
+      tone(s),
+    ],
     [
       ["globalping", "vn-http"].includes(last?.source)
         ? "HTTP · Việt Nam"
@@ -86,13 +90,15 @@ export function report(ctx) {
           : last?.reason === "HTTP 403"
             ? "Website từ chối yêu cầu kiểm tra (HTTP 403). Chưa xác định được trạng thái."
             : "Điểm đo chưa xác nhận được kết nối. Khoảng này không tính vào uptime."
-      : last?.source === "globalping"
-        ? "Globalping nhận phản hồi HTTP thành công từ Việt Nam."
-        : last?.source === "vn-http"
-          ? "Check-Host tại TP.HCM nhận được phản hồi HTTP của website."
-          : last?.source === "mcsrvstat"
-            ? "Đã xác nhận kết nối Minecraft qua nguồn dự phòng. Lượt này không có số đo thời gian phản hồi."
-            : "";
+      : last?.source === "vn-observer"
+        ? "Đã xác minh phản hồi dịch vụ từ điểm đo riêng tại Việt Nam."
+        : last?.source === "globalping"
+          ? "Globalping nhận phản hồi HTTP thành công từ Việt Nam."
+          : last?.source === "vn-http"
+            ? "Check-Host tại TP.HCM nhận được phản hồi HTTP của website."
+            : last?.source === "mcsrvstat"
+              ? "Đã xác nhận kết nối Minecraft qua nguồn dự phòng. Lượt này không có số đo thời gian phản hồi."
+              : "";
   const backup =
     !stale && last?.backup
       ? last.backup === "unavailable"
@@ -107,6 +113,7 @@ export function report(ctx) {
   $("#list").innerHTML =
     `<div class="stats">${stats.map(([k, v, t]) => `<div><span>${k}</span><strong class="${t || ""}">${v}</strong></div>`).join("")}</div>
   ${notice ? `<p class="notice">${notice}</p>` : ""}
+  ${s.unknown > total ? '<p class="notice fallback">Đa số lượt đo chưa xác minh được nên chưa hiển thị tỷ lệ uptime.</p>' : ""}
   ${backup ? `<p class="notice fallback">${backup}</p>` : ""}
   <section class="trends" data-id="${id}">
    <div class="entry"><b>Lịch sử hoạt động</b><span>${label}</span></div>
@@ -174,15 +181,16 @@ export function report(ctx) {
     cursor = $("#cursor");
   const ticks = Math.min(samples.length, canvas.clientWidth < 480 ? 3 : 5);
   $("#axis").innerHTML = Array.from({ length: ticks }, (_, n) => {
-    const p =
-      samples[Math.round((n * (samples.length - 1)) / Math.max(1, ticks - 1))];
+    const time =
+      samples[0].time +
+      ((samples.at(-1).time - samples[0].time) * n) / Math.max(1, ticks - 1);
     return (
       "<span>" +
       (range === "1h"
-        ? format.format(p.time)
+        ? format.format(time)
         : range === "24h"
-          ? format.format(p.time).slice(0, 5)
-          : date(p.time).split(" · ")[0]) +
+          ? format.format(time).slice(0, 5)
+          : date(time).split(" · ")[0]) +
       "</span>"
     );
   }).join("");
