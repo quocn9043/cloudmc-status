@@ -63,9 +63,13 @@ export function report(ctx) {
       tone(s),
     ],
     [
-      ["globalping", "vn-http"].includes(last?.source)
-        ? "HTTP · Việt Nam"
-        : "Phản hồi hiện tại",
+      last?.source === "vn-observer"
+        ? id === "web"
+          ? "HTTP · Việt Nam"
+          : "Phản hồi · Việt Nam"
+        : ["globalping", "vn-http"].includes(last?.source)
+          ? "HTTP · Việt Nam"
+          : "Phản hồi hiện tại",
       active && last.ms != null ? last.ms + " ms" : "—",
     ],
     ["Lượt thành công", up + " / " + total],
@@ -100,7 +104,9 @@ export function report(ctx) {
             ? "Điểm đo bên ngoài nhận HTTP 403. Chưa đủ dữ liệu để kết luận website ngừng hoạt động."
             : "Chưa xác minh được kết nối từ Việt Nam. Lượt này không tính vào uptime."
       : last?.source === "vn-observer"
-        ? "Dịch vụ phản hồi tại Việt Nam. Điểm đo bên ngoài chưa xác minh được kết nối."
+        ? id === "web"
+          ? "Đo thời gian phản hồi HTTPS từ Việt Nam."
+          : "Đo thời gian phản hồi Minecraft từ Việt Nam. Ping người chơi được thống kê riêng."
         : last?.source === "globalping"
           ? "Globalping nhận phản hồi HTTP thành công từ Việt Nam."
           : last?.source === "vn-http"
