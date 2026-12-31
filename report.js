@@ -78,6 +78,15 @@ export function report(ctx) {
         labels[key] || "Người chơi",
         last[key] + (key === "cpu" ? "%" : key === "ping" ? " ms" : ""),
       ]);
+  const regional =
+    !stale && last?.vnAt
+      ? "Điểm đo Việt Nam · " +
+        date(last.vnAt) +
+        " (GMT+7) · " +
+        (last.vnOK === 1
+          ? "Phản hồi " + last.vnMs + " ms"
+          : "Chưa kết nối được")
+      : "";
   const notice = stale
     ? "Không có dữ liệu mới từ bộ đo."
     : state === "none"
@@ -88,10 +97,10 @@ export function report(ctx) {
         : last?.reason === "confirming"
           ? "Đang kiểm tra lại kết nối. Lượt đầu chưa tính là gián đoạn."
           : last?.reason === "HTTP 403"
-            ? "Website từ chối yêu cầu kiểm tra (HTTP 403). Chưa xác định được trạng thái."
-            : "Điểm đo chưa xác nhận được kết nối. Khoảng này không tính vào uptime."
+            ? "Điểm đo bên ngoài nhận HTTP 403. Chưa đủ dữ liệu để kết luận website ngừng hoạt động."
+            : "Chưa xác minh được kết nối từ Việt Nam. Lượt này không tính vào uptime."
       : last?.source === "vn-observer"
-        ? "Đã xác minh phản hồi dịch vụ từ điểm đo riêng tại Việt Nam."
+        ? "Dịch vụ phản hồi tại Việt Nam. Điểm đo bên ngoài chưa xác minh được kết nối."
         : last?.source === "globalping"
           ? "Globalping nhận phản hồi HTTP thành công từ Việt Nam."
           : last?.source === "vn-http"
@@ -113,6 +122,7 @@ export function report(ctx) {
   $("#list").innerHTML =
     `<div class="stats">${stats.map(([k, v, t]) => `<div><span>${k}</span><strong class="${t || ""}">${v}</strong></div>`).join("")}</div>
   ${notice ? `<p class="notice">${notice}</p>` : ""}
+  ${regional ? `<p class="notice fallback">${regional}</p>` : ""}
   ${s.unknown > total ? '<p class="notice fallback">Đa số lượt đo chưa xác minh được nên chưa hiển thị tỷ lệ uptime.</p>' : ""}
   ${backup ? `<p class="notice fallback">${backup}</p>` : ""}
   <section class="trends" data-id="${id}">
